@@ -74,7 +74,7 @@ export default function Admin({ children }: { children: ReactNode }) {
         <aside
           data-compact={compact || undefined}
           className={
-            "sticky top-0 z-30 shrink-0 bg-ink text-paper px-3 flex items-center justify-between h-15 sidebar:h-dvh sidebar:block sidebar:overflow-y-auto sidebar:overflow-x-hidden sidebar:transition-[width] duration-200 ease-out [&_span]:transition-opacity [&_span]:duration-100 sidebar:data-compact:[&_span]:opacity-0 " +
+            "sticky top-0 z-30 shrink-0 bg-black/30 px-3 text-paper backdrop-blur-xl backdrop-saturate-125 flex items-center justify-between h-15 sidebar:bg-ink sidebar:h-dvh sidebar:block sidebar:overflow-y-auto sidebar:overflow-x-hidden sidebar:transition-[width] duration-200 ease-out [&_span]:transition-opacity [&_span]:duration-100 sidebar:data-compact:[&_span]:opacity-0 " +
             (compact ? "sidebar:w-[72px]" : "sidebar:w-[218px]")
           }
         >
@@ -104,9 +104,7 @@ export default function Admin({ children }: { children: ReactNode }) {
           aria-label="Admin"
           className="admin-bottom-tabs fixed inset-x-2 bottom-[max(8px,env(safe-area-inset-bottom))] z-50 grid h-[64px] items-center rounded-2xl border border-ink/10 bg-white/95 px-1.5 shadow-[0_8px_32px_#31385122] backdrop-blur-xl sidebar:hidden"
           style={{
-            gridTemplateColumns: pages
-              .map((_, i) => (path === pages[i][0] ? "1.42fr" : ".86fr"))
-              .join(" "),
+            gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
           }}
         >
           {pages.map(([slug, title, Icon]) => {
@@ -118,7 +116,7 @@ export default function Admin({ children }: { children: ReactNode }) {
                 aria-label={title}
                 aria-current={active ? "page" : undefined}
                 className={
-                  "relative flex h-12 min-w-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl px-1 text-[11px] font-semibold transition-[grid-template-columns,background-color,color,width,padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] " +
+                  "relative flex h-12 min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl px-0.5 text-[9px] leading-tight font-semibold transition-[background-color,color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] " +
                   (active ? "bg-ink text-white" : "text-ink/55")
                 }
               >
@@ -128,12 +126,7 @@ export default function Admin({ children }: { children: ReactNode }) {
                   className="shrink-0 transition-transform duration-300"
                 />
                 <span
-                  className={
-                    "block overflow-hidden whitespace-nowrap transition-[width,opacity,transform] duration-300 ease-[cubic-bezier(.22,1,.36,1)] " +
-                    (active
-                      ? "w-auto max-w-[68px] opacity-100 translate-x-0"
-                      : "w-0 max-w-0 opacity-0 -translate-x-1")
-                  }
+                  className="block w-full truncate text-center"
                 >
                   {title === "Property Submissions"
                     ? "Submissions"
