@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import { Popover } from "@base-ui/react/popover";
 import {
   LayoutDashboard,
   Users,
@@ -10,6 +11,8 @@ import {
   Inbox,
   Settings,
   PanelLeft,
+  UserRound,
+  LogOut,
 } from "lucide-react";
 import { Logo, Actions, Pic } from "./ui";
 import { OfficeMode } from "./dropdown";
@@ -44,7 +47,8 @@ export default function Admin({ children }: { children: ReactNode }) {
   const [compact, collapse] = useState(false),
     [ready, hydrate] = useState(false),
     pathname = usePathname(),
-    path = pathname.split("/")[2] || "";
+    path = pathname.split("/")[2] || "",
+    router = useRouter();
   useEffect(() => {
     hydrate(true);
     document.title = "Landmark CRM · " + pages.find(([p]) => p === path)?.[1];
@@ -74,7 +78,7 @@ export default function Admin({ children }: { children: ReactNode }) {
         <aside
           data-compact={compact || undefined}
           className={
-            "sticky top-0 z-30 shrink-0 bg-black/30 px-3 text-paper backdrop-blur-xl backdrop-saturate-125 flex items-center justify-between h-15 sidebar:bg-ink sidebar:h-dvh sidebar:block sidebar:overflow-y-auto sidebar:overflow-x-hidden sidebar:transition-[width] duration-200 ease-out [&_span]:transition-opacity [&_span]:duration-100 sidebar:data-compact:[&_span]:opacity-0 " +
+            "sticky top-0 z-30 shrink-0 bg-ink px-3 text-paper backdrop-blur-xl backdrop-saturate-125 flex items-center justify-between h-15 sidebar:bg-ink sidebar:h-dvh sidebar:block sidebar:overflow-y-auto sidebar:overflow-x-hidden sidebar:transition-[width] duration-200 ease-out [&_span]:transition-opacity [&_span]:duration-100 sidebar:data-compact:[&_span]:opacity-0 " +
             (compact ? "sidebar:w-[72px]" : "sidebar:w-[218px]")
           }
         >
@@ -86,6 +90,43 @@ export default function Admin({ children }: { children: ReactNode }) {
               <Logo />
             </div>
           </div>
+          <Popover.Root>
+            <Popover.Trigger
+              aria-label="Open profile menu"
+              className="size-11 shrink-0 rounded-full border border-white/20 bg-white/10 p-0 text-white hover:bg-white/20 sidebar:hidden"
+            >
+              <UserRound size={20} />
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner
+                align="end"
+                sideOffset={8}
+                collisionPadding={12}
+                className="z-[70]"
+              >
+                <Popover.Popup className="grid w-52 max-w-[calc(100vw-24px)] rounded-xl border border-ink/10 bg-white p-2 text-ink shadow-[0_10px_32px_#1c243533] [&>a]:justify-start [&>a]:px-3 [&>button]:justify-start [&>button]:px-3 [&>a:hover]:bg-mist/25 [&>button:hover]:bg-mist/25">
+                  <Popover.Close
+                    render={
+                      <Link
+                        href="/admin/settings"
+                        className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[14px] font-medium"
+                      >
+                        <Settings size={18} />
+                        Settings
+                      </Link>
+                    }
+                  />
+                  <Popover.Close
+                    className="min-h-11 justify-start gap-2 px-3 text-[14px] font-medium text-red-700"
+                    onClick={() => router.push("/")}
+                  >
+                    <LogOut size={18} />
+                    Logout
+                  </Popover.Close>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
           <div className="hidden sidebar:block">
             {nav(compact)}
             <button
