@@ -8,6 +8,8 @@ export const metadata: Metadata = {
     default: "Landmark | Real estate in Kerala",
     template: "%s | Landmark",
   },
+  description:
+    "Explore homes, land and commercial properties for sale or rent in Kerala. Share your requirements or list a property with Landmark.",
   icons: { icon: "/favicon.svg" },
 };
 export const viewport: Viewport = {

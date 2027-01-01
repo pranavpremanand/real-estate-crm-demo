@@ -6,7 +6,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, X, Phone, Mail } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { type Photo, type Lead } from "./data";
+import { contactNumber, chatLink, useAgency } from "./catalogue";
+import { save, log, type Photo, type Lead } from "./data";
 import credits from "./photos.json";
 export function LandmarkMark({ className }: { className?: string }) {
   return (
@@ -281,6 +282,103 @@ export function Modal({
     </dialog>
   );
 }
+function DemoEmail({
+  lead,
+  message,
+  close,
+}: {
+  lead: Lead;
+  message?: string;
+  close: () => void;
+}) {
+  const [state, set] = useState("idle");
+  const agency = useAgency();
+  return (
+    <Modal title="Demo Email" close={close}>
+      {state === "done" ? (
+        <div role="status">
+          <p>Email simulated and saved to activity. No email was delivered.</p>
+          <button className={buttonClass} onClick={close}>
+            Done
+          </button>
+        </div>
+      ) : (
+        <form
+          className="grid gap-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const v = formData(e.currentTarget);
+            if (!v.message.trim()) {
+              set("blank");
+              return;
+            }
+            set("sending");
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            const ok = save((d) => {
+              const target = d.leads.find((x) => x.id === lead.id);
+              if (target)
+                log(
+                  target,
+                  "Demo email to " +
+                    v.recipient +
+                    " · " +
+                    v.subject.trim() +
+                    "\n" +
+                    v.message.trim(),
+                );
+            });
+            set(ok ? "done" : "error");
+          }}
+        >
+          <small>Simulation only. Nothing will be delivered.</small>
+          <Field
+            label="Recipient"
+            name="recipient"
+            type="email"
+            required
+            value={lead.email}
+          />
+          <Field
+            label="Subject"
+            name="subject"
+            required
+            value={message ? "Property details from " + agency.agency : ""}
+          />
+          <Field
+            label="Message"
+            name="message"
+            type="area"
+            required
+            value={message}
+          />
+          {state === "blank" && <small role="alert">Enter a message.</small>}
+          {state === "error" && (
+            <small role="alert">
+              Could not save email activity. Free some browser storage and
+              retry.
+            </small>
+          )}
+          <div className="flex gap-3">
+            <button
+              className={buttonClass}
+              disabled={state === "sending"}
+              aria-busy={state === "sending"}
+            >
+              {state === "sending" ? "Simulating…" : "Send Email"}
+            </button>
+            <button
+              type="button"
+              disabled={state === "sending"}
+              onClick={close}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+    </Modal>
+  );
+}
 export function Actions({
   lead,
   extra,
@@ -295,22 +393,13 @@ export function Actions({
   message?: string;
 }) {
   const [mode, set] = useState("");
-  function openWhatsApp() {
-    const preset =
-      message ||
-      (lead
-        ? `Hello ${lead.name}, can we discuss ${lead.interest} today?`
-        : `Hello Landmark, I would like to discuss ${window.location.pathname}`);
-    const number = (lead?.phone || phone || "+91 98765 43210").replace(
-      /\D/g,
-      "",
-    );
-    window.open(
-      `https://wa.me/${number || "919876543210"}?text=${encodeURIComponent(preset)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
-  }
+  const agency = useAgency();
+  const number = lead?.phone || phone || "+91 98765 43210";
+  const preset =
+    message ||
+    (lead
+      ? "Hello " + lead.name + ", can we discuss " + lead.interest + " today?"
+      : "Hello Landmark, I would like to discuss a property.");
   return (
     <div
       className={
@@ -323,7 +412,7 @@ export function Actions({
         <button
           type="button"
           key={m}
-          onClick={() => (m === "WhatsApp" ? openWhatsApp() : set(m))}
+          onClick={() => set(m)}
           aria-label={lead ? m + " " + lead.name : undefined}
           title={lead ? m : undefined}
           disabled={lead ? !(i === 2 ? lead.email : lead.phone) : false}
@@ -349,31 +438,34 @@ export function Actions({
         </button>
       ))}
       {extra}
-      {mode && (
-        <Modal title={mode + " preview"} close={() => set("")}>
-          <h3>{lead?.name || "Landmark • Kerala"}</h3>
-          <p>
-            {mode === "Email"
-              ? lead?.email || email || "No email provided"
-              : lead?.phone || phone || "+91 98765 43210"}
-          </p>
-          {mode !== "Call" && (
-            <textarea
-              aria-label="Message preview"
-              defaultValue={
-                lead
-                  ? "Hello " +
-                    lead.name +
-                    ", can we discuss " +
-                    lead.interest +
-                    " today?"
-                  : "Hello Landmark, I would like to discuss " +
-                    location.pathname
+      {mode === "Email" && lead ? (
+        <DemoEmail lead={lead} message={message} close={() => set("")} />
+      ) : (
+        mode && (
+          <Modal title={mode + " preview"} close={() => set("")}>
+            <h3>{lead?.name || agency.agency}</h3>
+            <p>{number}</p>
+            {mode === "WhatsApp" && (
+              <p className="whitespace-pre-line wrap-anywhere">{preset}</p>
+            )}
+            <small className="mb-4">
+              Demo preview. No call or message has been sent. Use fictional
+              contacts only.
+            </small>
+            <a
+              className={buttonClass}
+              href={
+                mode === "Call"
+                  ? "tel:+" + contactNumber(number)
+                  : chatLink(number, preset)
               }
-            />
-          )}
-          <p>Demo only. No call or message will be sent.</p>
-        </Modal>
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {mode === "Call" ? "Open dialler" : "Open WhatsApp"}
+            </a>
+          </Modal>
+        )
       )}
     </div>
   );

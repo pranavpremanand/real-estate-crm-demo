@@ -35,7 +35,7 @@ const btn = (s) =>
     p.getByRole("button", { name: s, exact: true }).first().click(),
   field = (s, v) =>
     p
-      .locator('[name="' + s + '"]')
+      .locator('form [name="' + s + '"]')
       .first()
       .fill(v),
   see = (s) => p.getByText(s, { exact: false }).first().waitFor();
@@ -67,6 +67,18 @@ await see("Enquiry received");
 await p.getByText("View demo leads").click();
 await p.getByText("Buyer Test").first().click();
 await p.waitForURL(/\/admin\/leads\/[^/]+$/);
+await see("Associated listing");
+await see("Add the buyer");
+await btn("Edit requirements");
+await p
+  .locator("dialog label")
+  .filter({ hasText: /^Villa$/ })
+  .locator("span")
+  .last()
+  .click();
+await field("max", "10000000");
+await btn("Save requirements");
+await see("Matching Properties (1)");
 await choose("Status for Buyer Test", "Contacted");
 await field("notes", "Ready to view");
 await btn("Add note");
@@ -102,7 +114,7 @@ await btn("Approved");
 await btn("Review");
 await p.getByText("Edit listing").first().click();
 await choose("Status", "Published");
-await btn("Save property");
+await btn("Publish property");
 await see("Test Orchard");
 await go("/properties");
 await see("Test Orchard");
@@ -113,7 +125,7 @@ await p.waitForSelector(".metrics");
 assert.deepEqual(await p.locator(".metrics b").allTextContents(), [
   "14",
   "2",
-  "14",
+  "13",
   "3",
   "2",
   "14%",

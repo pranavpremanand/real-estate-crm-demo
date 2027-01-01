@@ -1,4 +1,5 @@
 "use client";
+import { RequirementFields, requirements, budget } from "./requirements";
 import { buttonClass, linkClass } from "./controls";
 import { useState } from "react";
 import {
@@ -133,6 +134,10 @@ export function PropertyFields({
     );
   return (
     <>
+      <small>
+        Only include public listing details and photos. Keep contact information
+        and private documents out of the listing.
+      </small>
       <Field name="title" label="Property title" required value={p.title} />
       <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(172px,100%),1fr))] table:grid-cols-3">
         <Field
@@ -146,9 +151,7 @@ export function PropertyFields({
         <Field
           name="price"
           type="number"
-          label={
-            admin ? "Price or monthly rent (₹)" : "Expected selling price (₹)"
-          }
+          label={"Expected selling price (₹)"}
           min={1}
           required
           value={p.price || ""}
@@ -195,7 +198,9 @@ export function parseHome(
   };
 }
 export function Enquiry({ p, sell = false }: { p?: Property; sell?: boolean }) {
-  const [step, setStep] = useState(0),
+  const [kindChoice, choose] = useState("Buyer"),
+    general = !p && !sell && kindChoice === "Buyer",
+    [step, setStep] = useState(0),
     [photos, set] = useState<Photo[]>([]),
     [base] = useState(empty);
   if (step === 2)
@@ -241,7 +246,17 @@ export function Enquiry({ p, sell = false }: { p?: Property; sell?: boolean }) {
               : "Consultation",
           history: [],
         };
-        log(l, l.source + " · " + (v.notes || "Received"));
+        if (general) {
+          const r = requirements(e.currentTarget);
+          l.requirements = r;
+          l.city = r.cities.join(", ") || "Any location";
+          l.interest =
+            v.interest?.trim() ||
+            r.deal + " · " + (r.types.join(", ") || "Any property");
+          l.budget = budget(r);
+          l.source = "Buyer requirements";
+        }
+        log(l, l.source + " · " + (v.notes || v.preferences || "Received"));
         if (
           save((d) => {
             d.leads.unshift(l);
@@ -263,7 +278,12 @@ export function Enquiry({ p, sell = false }: { p?: Property; sell?: boolean }) {
         </strong>
       )}
       {!p && !sell && (
-        <Field label="Enquiry type" name="kind" options={["Buyer", "Seller"]} />
+        <Field
+          label="Enquiry type"
+          name="kind"
+          change={choose}
+          options={["Buyer", "Seller"]}
+        />
       )}
       <div hidden={!!step} className="grid gap-[17px]">
         <ContactFields />
@@ -275,18 +295,22 @@ export function Enquiry({ p, sell = false }: { p?: Property; sell?: boolean }) {
       )}
       {!p && !sell && (
         <>
-          <Field label="Preferred location" name="city" options={cities} />
+          {general ? (
+            <RequirementFields />
+          ) : (
+            <Field label="Preferred location" name="city" options={cities} />
+          )}
           <Field name="interest" label="Property or service" />
         </>
       )}
-      {!sell && (
+      {!sell && !general && (
         <Field
           name="budget"
           label="Budget or expected price"
           hint="e.g. ₹80 Lakh"
         />
       )}
-      <div hidden={sell && !step}>
+      <div hidden={general || (sell && !step)}>
         <Field
           name="notes"
           type="area"

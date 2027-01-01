@@ -1,23 +1,12 @@
 "use client";
+import { useCatalogue, useAgency } from "./catalogue";
 import { Dropdown } from "./dropdown";
 import { buttonClass, outlineClass, linkClass } from "./controls";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  SlidersHorizontal,
-  Expand,
-} from "lucide-react";
-import {
-  useDB,
-  types,
-  cities,
-  furnishing,
-  states,
-  type Property,
-} from "./data";
+import { ArrowLeft, ArrowRight, SlidersHorizontal, Expand } from "lucide-react";
+import { types, cities, furnishing, states, type Property } from "./data";
 import { Actions, Go, Modal, Pic, formData } from "./ui";
 import { Enquiry } from "./forms";
 import { Card, Journey, budgets, rents, areas, Specs, price } from "./home";
@@ -37,7 +26,7 @@ export function Listings() {
     more(6);
     set(false);
   }
-  const rows = useDB().homes.filter((p) => {
+  const rows = useCatalogue().filter((p) => {
     let b = (p.deal === "Rent" ? rents : budgets).indexOf(f.budget),
       [a, z] = p.deal === "Rent" ? [25000, 50000] : [5e6, 1e7];
     return (
@@ -85,7 +74,15 @@ export function Listings() {
       <h1>
         Explore <em>properties</em>
       </h1>
-      <p>Browse homes, plots and workspaces for sale or rent.</p>
+      <p>
+        Browse homes, plots and workspaces for sale or rent.{" "}
+        <Link
+          className="underline underline-offset-4"
+          href="/contact#requirements"
+        >
+          Find me a property
+        </Link>
+      </p>
       <form
         className="flex flex-wrap items-center gap-3 [&>*]:flex-auto [&>*]:w-auto [&_svg]:w-[18px] [&_input]:basis-[55%] tablet:[&_input]:basis-[28%]"
         key={params.toString()}
@@ -257,7 +254,8 @@ function Gallery({ p, wide = false }: { p: Property; wide?: boolean }) {
   );
 }
 export function Detail({ slug }: { slug: string }) {
-  const homes = useDB().homes,
+  const settings = useAgency(),
+    homes = useCatalogue(),
     p = homes.find((x) => x.id === slug && x.status !== "Draft"),
     [mode, set] = useState("");
   if (!p)
@@ -310,10 +308,11 @@ export function Detail({ slug }: { slug: string }) {
           <div className="mb-5 flex items-center gap-3.5 text-[11px] font-semibold uppercase tracking-[.19em] before:h-px before:w-9 before:bg-current desktop:text-[12px]">
             Your advisor
           </div>
-          <h3>Asha Menon</h3>
+          <h3>{settings.agency}</h3>
           <div className="fixed bottom-0 left-0 z-5 w-full border-t border-edge bg-paper px-1.5 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] tablet:static tablet:mt-[22px] tablet:bg-transparent [&>div]:justify-evenly [&>div]:gap-0.5 [&_button]:text-[13px] [&_button]:px-[5px] [&_button:last-child]:px-3">
             <Actions
-              message={`Hello Landmark, I am interested in ${p.title} (LM-${p.id.toUpperCase()}) in ${p.city}.`}
+              phone={settings.phone}
+              message={`Hello ${settings.agency}, I am interested in ${p.title} (LM-${p.id.toUpperCase()}) in ${p.city}.`}
               extra={
                 <button className={buttonClass} onClick={() => set("Enquire")}>
                   Enquire
@@ -350,34 +349,8 @@ const services = [
   "Valuation enquiry|Discuss an indicative range based on comparable local listings.",
   "Documentation assistance|Organise a checklist of documents for professional review.",
 ];
-function agencySettings() {
-  if (typeof window === "undefined") {
-    return {
-      agency: "Landmark",
-      phone: "+91 98765 43210",
-      email: "hello@landmark.example",
-      website: "Landmark Real Estate",
-    };
-  }
-  try {
-    return {
-      agency: "Landmark",
-      phone: "+91 98765 43210",
-      email: "hello@landmark.example",
-      website: "Landmark Real Estate",
-      ...JSON.parse(localStorage.getItem("landmark-agency-settings") || "{}"),
-    };
-  } catch {
-    localStorage.removeItem("landmark-agency-settings");
-    return {
-      agency: "Landmark",
-      phone: "+91 98765 43210",
-      email: "hello@landmark.example",
-      website: "Landmark Real Estate",
-    };
-  }
-}
 export function Info({ path }: { path: string }) {
+  const settings = useAgency();
   if (path === "/sell")
     return (
       <section className="grid items-start gap-7 tablet:grid-cols-2 tablet:gap-[5vw] [&>img]:h-[clamp(240px,35vw,560px)] [&>div>img]:h-[clamp(240px,35vw,560px)]">
@@ -410,9 +383,7 @@ export function Info({ path }: { path: string }) {
         </div>
       </section>
     );
-  if (path === "/contact")
-    {
-      const settings = agencySettings();
+  if (path === "/contact") {
     return (
       <section className="grid items-start gap-7 tablet:grid-cols-2 tablet:gap-[5vw] [&>img]:h-[clamp(240px,35vw,560px)] [&>div>img]:h-[clamp(240px,35vw,560px)]">
         <div>
@@ -427,7 +398,7 @@ export function Info({ path }: { path: string }) {
           <Actions
             phone={settings.phone}
             email={settings.email}
-            message="Hello Landmark, I would like to discuss a property enquiry."
+            message={`Hello ${settings.agency}, I would like to discuss a property enquiry.`}
           />
           <p>{cities.join(" · ")}</p>
           <iframe
@@ -438,12 +409,14 @@ export function Info({ path }: { path: string }) {
           <small>Example service area · Fictional agency and contacts</small>
         </div>
         <div className="bg-[#e6e8e8] py-6 px-[18px] xs:p-8">
-          <h3>Book a consultation</h3>
+          <h3 id="requirements" className="scroll-mt-28">
+            Share your requirements
+          </h3>
           <Enquiry />
         </div>
       </section>
     );
-    }
+  }
   if (path === "/services")
     return (
       <section>

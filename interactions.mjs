@@ -35,7 +35,7 @@ const btn = (s) =>
     p.getByRole("button", { name: s, exact: true }).first().click(),
   field = (s, v) =>
     p
-      .locator('[name="' + s + '"]')
+      .locator('form [name="' + s + '"]')
       .first()
       .fill(v),
   see = (s) => p.getByText(s, { exact: false }).first().waitFor();
@@ -67,6 +67,8 @@ await btn("Set time · 01:45 PM");
 await btn("Save follow-up");
 await see("01:45 PM");
 await btn("Complete");
+await see("Completed");
+await p.reload();
 await see("Completed");
 await btn("Archive lead");
 await btn("Restore");

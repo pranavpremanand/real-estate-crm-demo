@@ -1,5 +1,7 @@
 "use client";
 import { DateTimeField } from "./pickers";
+import { BuyerMatches } from "./matches";
+import { summary, budget } from "./requirements";
 import { Dropdown } from "./dropdown";
 import { Popover } from "@base-ui/react/popover";
 import {
@@ -28,7 +30,7 @@ import {
   notify,
   tone,
 } from "./office";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MailClock } from "lucide-react";
 import Link from "next/link";
 import {
@@ -122,7 +124,14 @@ function Edit({ l, close }: { l?: Lead; close: () => void }) {
           value={l?.interest}
         />
         <Field name="budget" label="Budget or asking price" value={l?.budget} />
-        <Field name="city" label="Location" options={cities} value={l?.city} />
+        <Field
+          name="city"
+          label="Location"
+          options={
+            l?.city && !cities.includes(l.city) ? [l.city, ...cities] : cities
+          }
+          value={l?.city}
+        />
         <DateTimeField
           name="last"
           label="Last contacted"
@@ -155,7 +164,14 @@ export function Leads() {
           ? l.status.startsWith("New")
           : l.status === f.status)) &&
       (!f.task || tasks.some((t) => t.lead === l.id && group(t) === f.task)) &&
-      [l.name, l.phone, l.email, l.interest, l.city]
+      [
+        l.name,
+        l.phone,
+        l.email,
+        l.interest,
+        l.city,
+        l.requirements ? summary(l.requirements) : "",
+      ]
         .join(" ")
         .toLowerCase()
         .includes(f.q?.toLowerCase() || ""),
@@ -233,7 +249,12 @@ export function Leads() {
                   <td className="col-span-2">
                     {l.interest}
                     <small className={muted}>
-                      {[l.city, l.budget].filter(Boolean).join(" · ")}
+                      {l.requirements
+                        ? [
+                            l.requirements.cities.join(", ") || "Any location",
+                            budget(l.requirements),
+                          ].join(" · ")
+                        : [l.city, l.budget].filter(Boolean).join(" · ")}
                     </small>
                   </td>
                   <td className="col-span-2">
@@ -330,12 +351,11 @@ export function Profile({ id }: { id: string }) {
           {l.archived ? "Restore" : "Archive lead"}
         </button>
       </div>
+      {l.kind === "Buyer" && <BuyerMatches lead={l} />}
       <div className="grid gap-5 items-start min-[1100px]:grid-cols-[.85fr_1.15fr]">
         <div className="grid gap-5">
           <Block
-            name={
-              l.kind === "Buyer" ? "Buying requirements" : "Selling details"
-            }
+            name={l.kind === "Buyer" ? "Original enquiry" : "Selling details"}
           >
             <dl className={line + " grid grid-cols-[2fr_3fr] gap-3 p-5"}>
               {[
@@ -525,6 +545,15 @@ export function TaskList({
   const { leads } = useDB(),
     [edit, set] = useState<Task>(),
     [mail, preview] = useState<Task>();
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => tick(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const reminder = (t: Task) =>
+    new Date(t.date + "T" + t.time).getTime() <= now
+      ? "Reminder simulated"
+      : "Reminder scheduled · Demo";
   const recipient = leads.find((l) => l.id === mail?.lead);
   let reminderEmail = "advisor@landmark.example";
   if (typeof window !== "undefined") {
@@ -585,6 +614,7 @@ export function TaskList({
                   <div>
                     <Badge value={group(t)} />
                     <small className={muted + " mt-1"}>{t.notes}</small>
+                    {!t.state && <small className={muted}>{reminder(t)}</small>}
                   </div>
                 )}
                 {!profile && <Actions lead={l} />}
@@ -625,7 +655,7 @@ export function TaskList({
       )}
       {mail && recipient && (
         <Modal title="Email reminder preview" close={() => preview(undefined)}>
-          <small>Simulated email · No email sent</small>
+          <small>Simulated email · {reminder(mail)} · No email sent</small>
           <p>To · {reminderEmail}</p>
           <h3>
             {mail.purpose} with {recipient.name}

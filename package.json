@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node smoke.mjs && node interactions.mjs && node motion.mjs && node layout.mjs"
+    "test": "node --test matching.test.mjs && node smoke.mjs && node interactions.mjs && node professional.mjs && node motion.mjs && node layout.mjs && node matching-layout.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

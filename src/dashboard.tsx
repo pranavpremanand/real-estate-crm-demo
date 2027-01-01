@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Logo, Actions, Pic } from "./ui";
 import { OfficeMode } from "./dropdown";
+import { available } from "./matching";
 import { useDB, day, group } from "./data";
 import { price } from "./home";
 import { TaskList } from "./crm";
@@ -166,12 +167,8 @@ export default function Admin({ children }: { children: ReactNode }) {
                   strokeWidth={active ? 2 : 1.7}
                   className="shrink-0 transition-transform duration-300"
                 />
-                <span
-                  className="block w-full truncate text-center"
-                >
-                  {title === "Property Submissions"
-                    ? "Submissions"
-                    : title}
+                <span className="block w-full truncate text-center">
+                  {title === "Property Submissions" ? "Submissions" : title}
                 </span>
               </Link>
             );
@@ -232,7 +229,7 @@ export function Overview() {
     ],
     [
       "Active properties",
-      homes.filter((p) => p.status === "Published").length,
+      homes.filter(available).length,
       "properties?status=Published",
     ],
     [
@@ -276,7 +273,14 @@ export function Overview() {
       </div>
       <div className="grid gap-5 min-[73.75rem]:grid-cols-[minmax(0,1fr)_max(312px,31%)] items-start">
         <div className="grid gap-5">
-          <Block name="Follow-ups due" action={<All to="follow-ups" />}>
+          <Block
+            name={
+              "Follow-ups due · " +
+              due.filter((t) => group(t) === "Overdue").length +
+              " overdue"
+            }
+            action={<All to="follow-ups" />}
+          >
             <TaskList rows={due} compact />
           </Block>
           <Block

@@ -1,4 +1,5 @@
 "use client";
+import { MatchingBuyers } from "./matches";
 export { default, Overview } from "./dashboard";
 import { useState, useEffect } from "react";
 import { Popover } from "@base-ui/react/popover";
@@ -169,6 +170,11 @@ export function Inventory() {
                       confirm("Delete " + p.title + "?") &&
                       save((d) => {
                         d.homes = d.homes.filter((h) => h.id !== p.id);
+                        for (const l of d.leads)
+                          if (l.shortlist)
+                            l.shortlist = l.shortlist.filter(
+                              (id) => id !== p.id,
+                            );
                       })
                     )
                       notify("Property deleted");
@@ -196,6 +202,11 @@ export function Editor({ id }: { id: string }) {
   return (
     <>
       <Heading title={id === "new" ? "Add property" : "Edit property"} />
+      {homes
+        .filter((h) => h.id === id)
+        .map((h) => (
+          <MatchingBuyers key={h.id} property={h} />
+        ))}
       <form
         className="grid gap-5 max-w-[1130px]"
         onSubmit={(e) => {
@@ -204,8 +215,7 @@ export function Editor({ id }: { id: string }) {
           const publish =
             (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
             "publish";
-          if (publish)
-            v.status = "Published";
+          if (publish) v.status = "Published";
           if (
             save((d) => {
               if (id === "new") d.homes.unshift(v);
@@ -220,7 +230,7 @@ export function Editor({ id }: { id: string }) {
         <PropertyFields admin p={p} photos={photos} set={set} />
         <div className="sticky bottom-0 bg-paper py-3 flex justify-end gap-2 border-t border-ink/15">
           <button className={secondary}>
-            {p.status === "Published" ? "Save changes" : "Save as draft"}
+            {id === "new" ? "Save property" : "Save changes"}
           </button>
           <button className={primary} value="publish">
             Publish property
@@ -258,11 +268,18 @@ export function Reviews() {
     if (!p || !l || selected?.review === "Approved") return;
     if (
       save((d) => {
-        d.subs.find((x) => x.lead === l.id)!.review = status;
+        const original = d.subs.find((x) => x.lead === l.id);
+        if (
+          !original ||
+          original.review === "Approved" ||
+          d.homes.some((h) => h.id === p.id)
+        )
+          return;
+        original.review = status;
         const lead = d.leads.find((x) => x.id === l.id)!;
         log(lead, status + " · " + p.title);
         if (status === "Approved") {
-          d.homes.unshift(structuredClone(p));
+          d.homes.unshift({ ...structuredClone(p), status: "Draft" });
           lead.property = p.id;
           lead.status = "Property verification";
         }
@@ -433,6 +450,13 @@ export function SettingsPage() {
             <label key={key}>
               {label}
               <input
+                required
+                name={key}
+                pattern={
+                  key === "phone"
+                    ? "(?=(?:[^0-9]*[0-9]){7})[+0-9 ]{7,19}"
+                    : undefined
+                }
                 type={
                   key === "email" || key === "reminderEmail" ? "email" : "text"
                 }

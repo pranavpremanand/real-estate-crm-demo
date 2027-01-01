@@ -17,7 +17,8 @@ import {
   Bath,
   Maximize,
 } from "lucide-react";
-import { useDB, cities, types, money, type Property } from "./data";
+import { useCatalogue } from "./catalogue";
+import { cities, types, money, type Property } from "./data";
 import { Pic, Go, formData } from "./ui";
 export const budgets = [
     "Under ₹50 Lakh",
@@ -193,7 +194,7 @@ export function Journey() {
   );
 }
 export function Home() {
-  let homes = useDB().homes.filter((h) => h.status === "Published"),
+  let homes = useCatalogue().filter((h) => h.status === "Published"),
     featured = homes.filter((h) => h.featured),
     [frame, set] = useState(0);
   let slides = [1, 4, 18];

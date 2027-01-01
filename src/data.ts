@@ -1,3 +1,4 @@
+import type { Requirements } from "./matching";
 import { useSyncExternalStore } from "react";
 export const cities = [
     "Malappuram",
@@ -72,6 +73,8 @@ export type Property = {
   photos: Photo[];
   status: string;
   featured: boolean;
+  archived?: boolean;
+  deleted?: boolean;
 };
 export type Lead = {
   id: string;
@@ -89,6 +92,8 @@ export type Lead = {
   history: string[];
   archived?: boolean;
   property?: string;
+  requirements?: Requirements;
+  shortlist?: string[];
 };
 export type Task = {
   id: string;
@@ -357,6 +362,65 @@ function seed(): DB {
       status: "Published",
     }),
   );
+  homes[4].status = "Unavailable";
+  const preferences: Record<number, Requirements> = {
+    0: {
+      deal: "Buy",
+      types: ["Villa", "Independent house"],
+      cities: ["Manjeri", "Malappuram", "Perinthalmanna"],
+      max: 13000000,
+      beds: 3,
+      area: 1500,
+    },
+    2: {
+      deal: "Buy",
+      types: ["Apartment"],
+      cities: ["Kozhikode", "Kochi"],
+      max: 15000000,
+      beds: 3,
+    },
+    3: {
+      deal: "Buy",
+      types: ["Villa", "Independent house"],
+      cities: ["Manjeri"],
+      max: 9000000,
+      beds: 3,
+    },
+    5: {
+      deal: "Buy",
+      types: ["Residential plot"],
+      cities: ["Manjeri"],
+      max: 3500000,
+      land: 8,
+    },
+    8: {
+      deal: "Rent",
+      types: ["Independent house", "Apartment"],
+      cities: ["Perinthalmanna", "Kozhikode"],
+      max: 30000,
+      beds: 2,
+    },
+    9: {
+      deal: "Rent",
+      types: ["Apartment"],
+      cities: ["Kozhikode"],
+      max: 30000,
+    },
+    11: {
+      deal: "Buy",
+      types: ["Villa"],
+      cities: ["Perinthalmanna", "Malappuram"],
+      max: 13500000,
+      beds: 3,
+    },
+  };
+  preferences[6] = {
+    deal: "Buy",
+    types: ["Commercial"],
+    cities: [],
+    max: 9000000,
+  };
+
   const leads: Lead[] = [
     "Maya Nair",
     "Nihal Ali",
@@ -376,6 +440,7 @@ function seed(): DB {
       status = pipelines[kind][[0, 0, 4, 1, 2, 3, 6, 5, 2, 7, 6, 1][i]];
     return {
       id: "l" + i,
+      requirements: preferences[i],
       name,
       phone: "+91 00000 100" + String(i).padStart(2, "0"),
       email: name.split(" ")[0].toLowerCase() + "@example.com",

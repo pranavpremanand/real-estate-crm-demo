@@ -1,4 +1,5 @@
 "use client";
+import { useAgency, chatLink } from "./catalogue";
 import { outlineClass } from "./controls";
 import { Suspense, useState, useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
@@ -20,6 +21,7 @@ const links = [
 export default function Public({ children }: { children: React.ReactNode }) {
   const p = usePathname(),
     [open, set] = useState(false);
+  const agency = useAgency();
   const whatsappMessage =
     p === "/"
       ? "Hello Landmark, I would like to know more about your real estate services."
@@ -112,13 +114,19 @@ export default function Public({ children }: { children: React.ReactNode }) {
         </Modal>
       )}
       {p !== "/" && (
-        <div aria-hidden="true" className="h-[68px] bg-paper desktop:h-[92px]" />
+        <div
+          aria-hidden="true"
+          className="h-[68px] bg-paper desktop:h-[92px]"
+        />
       )}
       <main key={p} className={p === "/" ? "" : "animate-[enter_.38s]"}>
         {children}
       </main>
       <a
-        href={`https://wa.me/919876543210?text=${encodeURIComponent(whatsappMessage)}`}
+        href={chatLink(
+          agency.phone,
+          whatsappMessage.replace("Hello Landmark", "Hello " + agency.agency),
+        )}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Landmark on WhatsApp"
@@ -160,6 +168,7 @@ const footerGroups = [
 ];
 
 function Footer({ hasEnquiryBar }: { hasEnquiryBar: boolean }) {
+  const agency = useAgency();
   return (
     <footer
       className={
@@ -219,8 +228,8 @@ function Footer({ hasEnquiryBar }: { hasEnquiryBar: boolean }) {
           ))}
         </nav>
         <div className="flex flex-wrap justify-center gap-x-5 gap-y-1">
-          <span>hello@landmark.example</span>
-          <span>+91 98765 43210</span>
+          <span>{agency.email}</span>
+          <span>{agency.phone}</span>
         </div>
       </div>
       <div className="mt-6 flex flex-col items-center justify-between gap-1 border-t border-mist/25 pt-4 text-center text-[13px] text-mist tablet:mt-3 tablet:flex-row tablet:gap-6 tablet:pt-1 tablet:text-left">
