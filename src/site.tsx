@@ -4,6 +4,7 @@ import { Suspense, useState, useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Menu, Search } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { Logo, Go, Modal, LandmarkMark } from "./ui";
 import { cities } from "./data";
 import { useMotion } from "./motion";
@@ -19,6 +20,12 @@ const links = [
 export default function Public({ children }: { children: React.ReactNode }) {
   const p = usePathname(),
     [open, set] = useState(false);
+  const whatsappMessage =
+    p === "/"
+      ? "Hello Landmark, I would like to know more about your real estate services."
+      : p.startsWith("/properties/")
+        ? `Hello Landmark, I am interested in the property at ${p.replace("/properties/", "").replaceAll("-", " ")} and would like to know more.`
+        : `Hello Landmark, I am exploring the ${p === "/properties" ? "properties" : p.replace("/", "")} page and would like to know more.`;
   const header = useRef<HTMLElement>(null);
   useMotion(p);
   useLayoutEffect(() => {
@@ -110,6 +117,22 @@ export default function Public({ children }: { children: React.ReactNode }) {
       <main key={p} className={p === "/" ? "" : "animate-[enter_.38s]"}>
         {children}
       </main>
+      <a
+        href={`https://wa.me/919876543210?text=${encodeURIComponent(whatsappMessage)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Landmark on WhatsApp"
+        title="Chat on WhatsApp"
+        className={
+          "fixed right-[clamp(16px,3vw,32px)] z-30 flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,.38)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:scale-105 hover:shadow-[0_12px_30px_rgba(37,211,102,.48)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#25D366] animate-[whatsappFloat_2.8s_ease-in-out_infinite] " +
+          (p.startsWith("/properties/")
+            ? "bottom-[calc(78px+env(safe-area-inset-bottom))] tablet:bottom-4"
+            : "bottom-[calc(16px+env(safe-area-inset-bottom))] tablet:bottom-4")
+        }
+      >
+        <span className="absolute inset-0 -z-10 animate-[whatsappPulse_2.8s_ease-out_infinite] rounded-full bg-[#25D366]" />
+        <FaWhatsapp size={35} aria-hidden />
+      </a>
       <Footer hasEnquiryBar={p.startsWith("/properties/")} />
     </>
   );

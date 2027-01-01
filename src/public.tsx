@@ -290,7 +290,7 @@ export function Detail({ slug }: { slug: string }) {
         · LM-{p.id.toUpperCase()}
       </p>
       <Gallery p={p} />
-      <div className="grid items-start gap-7 tablet:grid-cols-2 tablet:gap-[5vw] [&>img]:h-[clamp(240px,35vw,560px)] [&>div>img]:h-[clamp(240px,35vw,560px)]">
+      <div className="grid items-start gap-7 tablet:grid-cols-2 tablet:gap-[5vw] [&>img]:h-[clamp(240px,35vw,560px)] [&>div>img]:h-[clamp(240px,35vw,560px)] mb-5">
         <div>
           <h2>{price(p)}</h2>
           <Specs p={p} />
@@ -313,6 +313,7 @@ export function Detail({ slug }: { slug: string }) {
           <h3>Asha Menon</h3>
           <div className="fixed bottom-0 left-0 z-5 w-full border-t border-edge bg-paper px-1.5 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] tablet:static tablet:mt-[22px] tablet:bg-transparent [&>div]:justify-evenly [&>div]:gap-0.5 [&_button]:text-[13px] [&_button]:px-[5px] [&_button:last-child]:px-3">
             <Actions
+              message={`Hello Landmark, I am interested in ${p.title} (LM-${p.id.toUpperCase()}) in ${p.city}.`}
               extra={
                 <button className={buttonClass} onClick={() => set("Enquire")}>
                   Enquire
@@ -423,7 +424,11 @@ export function Info({ path }: { path: string }) {
             <br />
             {settings.email} · {settings.phone}
           </p>
-          <Actions phone={settings.phone} email={settings.email} />
+          <Actions
+            phone={settings.phone}
+            email={settings.email}
+            message="Hello Landmark, I would like to discuss a property enquiry."
+          />
           <p>{cities.join(" · ")}</p>
           <iframe
             title="Example service area, Malappuram"
