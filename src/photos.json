@@ -1,0 +1,79 @@
+[
+  { "id": 10, "description": "Lit-up modern house with pool at night" },
+  {
+    "id": 0,
+    "description": "Tropical resort garden with lush greenery and architecture"
+  },
+  {
+    "id": 5,
+    "description": "A view of colorful houses and lush greenery from a paved path in Kerala"
+  },
+  {
+    "id": 4,
+    "description": "A modern house with a balcony and wooden shutters surrounded by lush tropical foliage"
+  },
+  {
+    "id": 1,
+    "description": "Modern house surrounded by lush tropical foliage"
+  },
+  { "id": 17, "description": "Modern house with wood and stone exterior" },
+  {
+    "id": 16,
+    "description": "Modern house with wooden siding and tall palm trees in a tropical garden"
+  },
+  { "id": 15, "description": "Modern house with palm trees and green lawn" },
+  { "id": 23, "description": "a pool with chairs and a tree" },
+  { "id": 20, "description": "a pool with a lounge chair and a sign above it" },
+  { "id": 18, "description": "Modern house with wood and stone exterior" },
+  {
+    "id": 27,
+    "description": "Modern building with red and brown sections against blue sky"
+  },
+  {
+    "id": 24,
+    "description": "Modern apartment buildings with balconies and trees"
+  },
+  {
+    "id": 26,
+    "description": "A modern apartment building with glass balconies and light stone cladding"
+  },
+  {
+    "id": 38,
+    "description": "Modern office interior with glass walls and reflections"
+  },
+  {
+    "id": 37,
+    "description": "Modern office interior with glass walls and walkways"
+  },
+  {
+    "id": 40,
+    "description": "a living room filled with furniture and a painting on the wall"
+  },
+  {
+    "id": 41,
+    "description": "a living room filled with furniture and a painting on the wall"
+  },
+  { "id": 39, "description": "a living room with a couch and two chairs" },
+  {
+    "id": 42,
+    "description": "a living room filled with furniture and a window"
+  },
+  { "id": 43, "description": "a living room with a couch and a table" },
+  {
+    "id": 51,
+    "description": "a house surrounded by lush green trees and plants"
+  },
+  {
+    "id": 62,
+    "description": "city skyline across body of water during daytime"
+  },
+  { "id": 6, "description": "Wayanad house with terracotta roof and lattice" },
+  {
+    "id": 76,
+    "description": "a lush green field with a dirt road running through it"
+  },
+  {
+    "id": 83,
+    "description": "green grass field near trees and mountain during daytime"
+  }
+]

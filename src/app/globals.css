@@ -1,0 +1,242 @@
+@import "tailwindcss" source("../");
+@import "lenis/dist/lenis.css";
+
+@theme {
+  --color-ink: #313851;
+  --color-paper: #f6f3ed;
+  --color-mist: #c2cbd3;
+  --color-edge: #31385138;
+  --font-sans: "Outfit Variable", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --spacing-gutter: clamp(18px, 5.7vw, 116px);
+  --spacing-section: clamp(52px, 7.5vw, 130px);
+  --breakpoint-xs: 32.5rem;
+  --breakpoint-tablet: 47.5rem;
+  --breakpoint-desktop: 60rem;
+  --breakpoint-roomy: 71.875rem;
+  --breakpoint-crm: 45rem;
+  --breakpoint-sidebar: 62.5rem;
+  --breakpoint-table: 75.625rem;
+}
+
+@layer base {
+  * {
+    min-width: 0;
+  }
+  html {
+    @apply bg-paper font-sans leading-[1.55] text-ink;
+  }
+  body:has(dialog[open]) {
+    @apply overflow-hidden;
+  }
+  img {
+    @apply w-full max-w-none object-cover;
+  }
+  svg {
+    @apply flex-none stroke-[1.65];
+  }
+  button,
+  input,
+  textarea {
+    @apply rounded-lg;
+  }
+  a,
+  button {
+    @apply cursor-pointer touch-manipulation;
+  }
+  a,
+  button,
+  summary {
+    @apply transition-[color,background-color,transform] duration-200;
+  }
+  button {
+    @apply inline-flex min-h-11 min-w-11 flex-row flex-nowrap items-center justify-center gap-2 whitespace-nowrap px-1.5 text-[14px] font-[550] active:scale-[.97];
+  }
+  button > svg,
+  a.ui-button > svg,
+  button.ui-button > svg,
+  a[class*="ui-button"] > svg {
+    flex-shrink: 0;
+  }
+  :focus-visible {
+    @apply outline-0;
+  }
+  p {
+    @apply mt-4 mb-6 max-w-[60ch] leading-[1.65] wrap-anywhere;
+  }
+  small {
+    @apply block text-[13px];
+  }
+  h1,
+  h2,
+  h3,
+  blockquote {
+    @apply mb-5 font-serif text-[clamp(44px,10vw,84px)] leading-[1.04] tracking-tight text-balance wrap-anywhere;
+  }
+  h2 {
+    @apply text-[clamp(40px,7vw,68px)];
+  }
+  h3,
+  blockquote {
+    @apply my-3 text-[clamp(30px,4vw,40px)];
+  }
+  blockquote small {
+    @apply mt-6 font-sans text-[14px] tracking-normal;
+  }
+  section,
+  footer {
+    @apply px-gutter py-section;
+  }
+  label {
+    @apply block text-[14px] font-[550];
+  }
+  label [role="alert"] {
+    @apply mt-1 text-[#872d1f];
+  }
+  input,
+  textarea {
+    @apply min-h-[46px] w-full border border-ink/32 bg-white/60 p-2.5 text-[16px] font-normal;
+  }
+  label :is(input, textarea) {
+    @apply mt-[5px];
+  }
+  textarea {
+    @apply min-h-[98px];
+  }
+  input[type="file"] {
+    @apply text-[13px];
+  }
+  button img {
+    @apply h-14 w-16;
+  }
+  details {
+    @apply border-t border-edge py-4;
+  }
+  summary {
+    @apply flex cursor-pointer list-none items-center justify-between gap-3 font-semibold;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    @apply mr-1 size-2 shrink-0 rotate-45 border-r-2 border-b-2 transition-transform;
+  }
+  details[open] > summary::after {
+    @apply rotate-225;
+  }
+  iframe {
+    @apply h-[300px] w-full;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes unmask {
+  from {
+    clip-path: inset(0 0 8% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes photo {
+  from {
+    opacity: 0.55;
+    transform: scale(1.035);
+  }
+}
+@keyframes line {
+  from {
+    clip-path: inset(0 0 100%);
+    transform: translateY(20px);
+  }
+  @keyframes adminPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  to {
+    clip-path: inset(-8%);
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .admin {
+    @apply bg-paper text-ink font-sans text-sm leading-[1.45] wrap-anywhere;
+  }
+  .admin-page {
+    animation: adminPageEnter 260ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .admin :is(h1, h2, h3) {
+    @apply m-0 font-sans font-semibold leading-tight tracking-[-0.02em] text-pretty;
+  }
+  .admin h1 {
+    @apply text-2xl sm:text-[28px];
+  }
+  .admin h2,
+  .admin h3 {
+    @apply text-[17px];
+  }
+  .admin :is(input:not([type="hidden"]), textarea, button[role="combobox"]) {
+    @apply rounded-lg border-ink/20 bg-white px-3 font-normal text-base sm:text-sm;
+  }
+  .admin :is(input:not([type="hidden"]), button[role="combobox"]) {
+    @apply min-h-11 pointer-fine:min-h-10 py-2;
+  }
+  .admin :focus-visible {
+    @apply outline-2 outline-offset-2 outline-[#476bb1];
+  }
+  .admin aside :focus-visible {
+    @apply outline-white;
+  }
+  .admin dialog {
+    @apply bg-white sm:rounded-xl;
+  }
+  .admin dialog h2 {
+    font-size: 20px !important;
+  }
+  .admin [aria-invalid="true"] {
+    @apply border-red-600;
+  }
+  .admin :is(th, td) {
+    @apply px-3 py-3 text-left align-middle;
+  }
+  .admin th {
+    @apply bg-mist/25 text-xs text-ink/80 font-semibold;
+  }
+  .admin tbody tr {
+    @apply border-t border-ink/10 hover:bg-mist/10;
+  }
+  .admin table {
+    @apply w-full table-fixed;
+  }
+}
+
+.admin label input:not([type="hidden"]),
+.admin label textarea {
+  margin-top: 0;
+}
+.admin label input:not([type="hidden"]),
+.admin [role="combobox"]:not([aria-label^="Status for "]) {
+  min-height: 44px;
+}

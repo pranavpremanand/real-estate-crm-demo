@@ -1,0 +1,9 @@
+node_modules
+dist
+sheet.jpg
+test-results
+*.log
+
+.next/
+next-env.d.ts
+*.tsbuildinfo

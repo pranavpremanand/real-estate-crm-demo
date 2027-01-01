@@ -1,0 +1,6 @@
+# Landmark
+At 390px the header holds the drawn three-plane mark, wordmark, search and menu. A cropped architectural photograph, ivory type with a single italic phrase, two actions and manual frame controls form the cover. A compact search panel leads into a property index. At wider widths the search becomes a horizontal strip, navigation opens out and supporting homes flank a lead photograph.
+
+Use Instrument Serif for editorial text and DM Sans for controls. Ivory #F6F3ED, ink #313851 and mist #C2CBD3. Start at 20px mobile gutters, 8px spacing units and 44px minimum controls. Keep touch feedback under 200ms and mask entrances under one second. Native touch, desktop wheel smoothing, vertical path on phones. Respect reduced motion.
+
+Public routes flow from search to property to enquiry. Owners submit through a separate review queue. The CRM uses compact cards, expanding to rows and a sidebar. A submission references a seller lead and a property snapshot. Approval copies the snapshot to a draft. Leads hold a dated activity log and property reference. Follow-ups reference lead IDs with local date and time, purpose, notes and completion state. Derive reports from the same versioned browser snapshot.
