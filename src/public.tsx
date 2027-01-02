@@ -3,7 +3,7 @@ import { useCatalogue, useAgency } from "./catalogue";
 import { Dropdown } from "./dropdown";
 import { buttonClass, outlineClass, linkClass } from "./controls";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, SlidersHorizontal, Expand } from "lucide-react";
 import { types, cities, furnishing, states, type Property } from "./data";
@@ -206,6 +206,9 @@ function Gallery({ p, wide = false }: { p: Property; wide?: boolean }) {
     start = useRef(0),
     photos = p.photos.length ? p.photos : [0],
     n = photos.length;
+  useEffect(() => {
+    set((current) => (current < n ? current : 0));
+  }, [n]);
   const step = (d: number) => set((i + n + d) % n);
   return (
     <div className="mb-[34px]">

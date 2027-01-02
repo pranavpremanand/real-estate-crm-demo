@@ -1,0 +1,6 @@
+raw/
+*.log
+*.mp4
+*.wav
+*.zip
+__pycache__/

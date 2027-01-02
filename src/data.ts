@@ -165,7 +165,7 @@ function seed(): DB {
       3,
       2240,
       9,
-      [1, 20, 39],
+      [1, 39],
       "A shaded entrance opens onto a planted courtyard. Sliding doors connect the dining room to a quiet garden behind the house.",
       "Private garden, Two-car porch, Solar hot water",
     ],
@@ -514,7 +514,16 @@ function seed(): DB {
 const key = "landmark-v1";
 function read(): DB {
   const s = localStorage.getItem(key);
-  if (s) return JSON.parse(s);
+  if (s) {
+    const d = JSON.parse(s) as DB;
+    for (const home of d.homes) {
+      if (home.title === "The Courtyard Residence") {
+        home.photos = [1, 39];
+      }
+    }
+    localStorage.setItem(key, JSON.stringify(d));
+    return d;
+  }
   const d = seed();
   localStorage.setItem(key, JSON.stringify(d));
   return d;

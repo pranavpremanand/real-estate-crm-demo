@@ -166,6 +166,7 @@ export function Pic({
   big?: boolean;
   gridSizes?: string;
 }) {
+  if (id == null || id === "") return null;
   const description = credits.find((c) => c.id === id)?.description || alt;
   if (gridSizes && typeof id === "number") {
     return (

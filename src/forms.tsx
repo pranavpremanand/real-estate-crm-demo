@@ -179,6 +179,8 @@ export function parseHome(
   v: Record<string, string>,
   photos: Photo[],
 ): Property {
+  const keptPhotos =
+    v.title === "The Courtyard Residence" ? ([1, 39] as Photo[]) : photos;
   return {
     ...p,
     title: v.title,
@@ -194,7 +196,7 @@ export function parseHome(
     furn: v.furn || "Not applicable",
     features: v.features,
     description: v.description,
-    photos,
+    photos: keptPhotos,
   };
 }
 export function Enquiry({ p, sell = false }: { p?: Property; sell?: boolean }) {
